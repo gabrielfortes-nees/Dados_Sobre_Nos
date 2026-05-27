@@ -42,6 +42,10 @@ dados_tratados/*.rds
 dados_tratados/*.feather
 dados_tratados/_snap_*
 
+# Copia do parquet para deploy no shinyapps.io (fica fora do git, mas presente
+# em disco para o rsconnect empacotar)
+app/dados_tratados/
+
 # Outputs gerados
 output/*.png
 output/*.pdf
