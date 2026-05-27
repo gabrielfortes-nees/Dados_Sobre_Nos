@@ -1,0 +1,58 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+.Rapp.history
+*.Rproj
+renv/library/
+renv/local/
+renv/lock/
+renv/python/
+renv/staging/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Dados brutos pesados (preservar localmente, NAO commitar)
+# Microdados PeNSE: precisam ser baixados do site do IBGE
+dados_brutos/microdados/**/*.csv
+dados_brutos/microdados/**/*.CSV
+dados_brutos/microdados/**/*.txt
+dados_brutos/microdados/**/*.TXT
+dados_brutos/microdados/**/*.sas7bdat
+dados_brutos/microdados/**/*.xlsx
+dados_brutos/microdados/**/*.XLSX
+# Mantemos dicionarios e exemplos (sao pequenos e essenciais pra reproducao)
+!dados_brutos/microdados/**/Dicionario*
+!dados_brutos/microdados/**/Dicion*
+!dados_brutos/microdados/**/*Exemplos*
+!dados_brutos/microdados/**/*.sas
+!dados_brutos/microdados/**/LEIA-ME*
+
+# Tabelas agregadas pesadas (preservar localmente)
+dados_brutos/pense_*/**/*.xls
+dados_brutos/pense_*/**/*.xlsx
+!dados_brutos/pense_*/**/Guia*.xls
+!dados_brutos/pense_*/**/Guia*.xlsx
+
+# Dados tratados intermediarios; ignoramos o que é facilmente regenerado.
+# O parquet final é leve e essencial pro app rodar; vai pro repo.
+dados_tratados/*.rds
+dados_tratados/*.feather
+dados_tratados/_snap_*
+
+# Outputs gerados
+output/*.png
+output/*.pdf
+!output/*.md
+
+# Cache do Quarto
+.quarto/
+_freeze/
+_site/
+
+# Editor
+.vscode/
+.idea/
+*.swp
