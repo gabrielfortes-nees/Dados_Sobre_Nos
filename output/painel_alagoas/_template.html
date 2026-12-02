@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudantes de Alagoas em números · PeNSE 2024</title>
+<style>
+  :root{
+    --al:#0b6e69; --al-claro:#d7efec; --br:#c2571a; --ne:#6b5ca5;
+    --faixa:#e6e8eb; --faixa-meio:#cfd4da; --txt:#1d2329; --sub:#5b6570; --borda:#e3e6ea; --fundo:#f7f8f9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--fundo);line-height:1.45;font-size:16px}
+  header{background:var(--al);color:#fff;padding:20px 18px 18px}
+  header .in{max-width:760px;margin:0 auto}
+  header h1{margin:0;font-size:1.4rem;font-weight:700}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .controles{display:grid;gap:12px;margin-bottom:14px}
+  label.rot{display:block;font-size:.78rem;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  select,input[type=search]{width:100%;font-size:1rem;padding:11px 12px;border:1px solid var(--borda);border-radius:10px;background:#fff;color:var(--txt)}
+  .busca{position:relative}
+  #resultados{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1px solid var(--borda);border-radius:10px;margin-top:4px;box-shadow:0 6px 20px rgba(0,0,0,.08);display:none;max-height:340px;overflow:auto}
+  #resultados button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--borda);background:#fff;padding:10px 12px;font-size:.95rem;cursor:pointer;color:var(--txt)}
+  #resultados button small{display:block;color:var(--sub);font-size:.78rem}
+  #resultados button:hover,#resultados button:focus{background:var(--al-claro)}
+  .modos{display:flex;flex-wrap:wrap;gap:6px}
+  .modos button,.chips button{flex:1 1 auto;border:1px solid var(--borda);background:#fff;border-radius:999px;padding:9px 12px;font-size:.92rem;cursor:pointer;color:var(--txt)}
+  .modos button.on,.chips button.on{background:var(--al);color:#fff;border-color:var(--al)}
+  .modos button:disabled{opacity:.35;cursor:not-allowed}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .chips button{flex:0 0 auto;padding:6px 11px;font-size:.85rem}
+  .card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:.95rem;margin:0 0 6px;color:var(--sub);font-weight:700}
+  .pergunta{font-size:1.08rem;font-weight:650;margin:0 0 12px}
+  .numero{font-size:2.6rem;font-weight:800;color:var(--al);line-height:1.1}
+  .frase{font-size:1.02rem;margin:8px 0 0}
+  .selo{display:inline-block;font-size:.78rem;padding:3px 9px;border-radius:999px;margin-top:10px}
+  .selo.ok{background:#e8f3ea;color:#256b33}.selo.mod{background:#fff4d6;color:#7a5a00}.selo.ruim{background:#fde5e1;color:#9b2c1a}
+  .picto{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;max-width:340px}
+  .picto span{width:26px;height:34px;display:inline-block}
+  svg{display:block;overflow:visible}
+  svg text{font-family:inherit}
+  .legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--sub);margin-top:8px}
+  .legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .nota{font-size:.85rem;color:var(--sub)}
+  .grupo-op{font-weight:700;font-size:.9rem;margin:14px 0 2px;color:var(--sub)}
+  .breve{border-style:dashed}
+  details{font-size:.9rem;color:var(--sub);margin-top:10px}
+  details p{margin:6px 0}
+  footer{max-width:760px;margin:0 auto;padding:4px 16px 30px;font-size:.8rem;color:var(--sub)}
+  .oculto{display:none}
+  nav.abas{background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:6}
+  nav.abas .in{max-width:760px;margin:0 auto;display:flex}
+  nav.abas button{flex:1;border:0;background:none;padding:14px 8px;font-size:1rem;font-weight:650;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer}
+  nav.abas button.on{color:var(--al);border-bottom-color:var(--al)}
+  details.recorte{padding:0}
+  details.recorte>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:10px;align-items:flex-start}
+  details.recorte>summary::-webkit-details-marker{display:none}
+  details.recorte>summary::before{content:"";flex:0 0 auto;width:9px;height:9px;margin-top:6px;border-right:2.5px solid var(--sub);border-bottom:2.5px solid var(--sub);transform:rotate(-45deg);transition:transform .15s}
+  details.recorte[open]>summary::before{transform:rotate(45deg)}
+  details.recorte>summary .t{font-weight:700;color:var(--txt);font-size:1rem}
+  details.recorte>summary .r{display:block;font-size:.88rem;color:var(--sub);font-weight:400;margin-top:2px}
+  details.recorte .corpo{padding:0 18px 16px}
+  .ctrl-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:520px){.ctrl-linha{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Estudantes de Alagoas em números</h1>
+  <p>Pesquisa Nacional de Saúde do Escolar (PeNSE 2024), estudantes de 13 a 17 anos de escolas públicas e privadas</p>
+</div></header>
+<nav class="abas"><div class="in">
+  <button data-aba="al" class="on">Alagoas</button>
+  <button data-aba="geral">Dados gerais: todos os estados</button>
+</div></nav>
+<main>
+  <div class="controles">
+    <div class="busca">
+      <label class="rot" for="busca">Buscar um assunto</label>
+      <input type="search" id="busca" placeholder="Ex.: bullying, álcool, merenda, tristeza" autocomplete="off">
+      <div id="resultados" role="listbox"></div>
+    </div>
+    <div><label class="rot" for="selTema">Tema</label><select id="selTema"></select></div>
+    <div><label class="rot" for="selInd">Pergunta</label><select id="selInd"></select></div>
+    <div><label class="rot">Mostrar como</label>
+      <div class="modos" id="modos">
+        <button data-m="pct" class="on">Percentual</button>
+        <button data-m="cada">Em cada 10</button>
+        <button data-m="n">Nº de estudantes</button>
+        <button data-m="dif">Comparado ao Brasil</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="abaGeral" class="oculto">
+    <div class="card">
+      <div class="ctrl-linha">
+        <div><label class="rot" for="selRecorte">Grupo</label><select id="selRecorte"></select></div>
+        <div><label class="rot" for="selDestaque">Destacar estado</label><select id="selDestaque"></select></div>
+        <div id="boxOpcao" class="oculto" style="grid-column:1/-1"><label class="rot" for="selOpcao">Resposta</label><select id="selOpcao"></select></div>
+        <div style="grid-column:1/-1"><label class="rot">Ordenar</label>
+          <div class="modos" id="ordem"><button data-o="valor" class="on">Do maior para o menor</button><button data-o="regiao">Por região</button></div></div>
+      </div>
+    </div>
+    <section class="card" id="cardRanking"></section>
+  </div>
+  <div id="abaAL">
+  <section class="card" id="cardPrincipal"></section>
+
+  <section class="card" id="cardFaixa">
+    <h2>Alagoas, Nordeste e Brasil</h2>
+    <div class="grafico" id="faixaSvg"></div>
+    <div class="legenda">
+      <span><i style="background:var(--br)"></i>Brasil</span>
+      <span><i style="background:var(--ne)"></i>Nordeste</span>
+      <span><i style="background:var(--al)"></i>Alagoas</span>
+    </div>
+    <p class="frase" id="fraseFaixa"></p>
+  </section>
+  <details class="card recorte" id="cardSexo"></details>
+  <details class="card recorte" id="cardRede"></details>
+  <details class="card recorte" id="cardIdade"></details>
+  <details class="card recorte" id="cardRaca"></details>
+  </div>
+
+  <section class="card">
+    <h2>Como ler este painel</h2>
+    <details open>
+      <summary>De onde vêm os números</summary>
+      <p>O IBGE entrevistou uma amostra de estudantes de 13 a 17 anos em 2024 e, a partir dela, estimou os valores para todos os estudantes. Em Alagoas, responderam 4.416 estudantes de 13 a 17 anos.</p>
+    </details>
+    <details>
+      <summary>Margem de erro e "parecido com"</summary>
+      <p>Toda estimativa por amostra tem uma margem de erro, desenhada como uma linha clara em volta do ponto. Quando as margens de dois grupos se encostam, dizemos que eles são parecidos: a diferença pode ser só efeito da amostra.</p>
+    </details>
+    <details>
+      <summary>"Nº de estudantes"</summary>
+      <p>Multiplica o percentual pelo total estimado de estudantes de 13 a 17 anos de Alagoas (cerca de 208 mil). É um número aproximado, útil para dar ideia de tamanho. Não aparece quando a pergunta vale só para um grupo de estudantes.</p>
+    </details>
+    <details>
+      <summary>Selo de precisão</summary>
+      <p>"Estimativa precisa", "precisão moderada" e "pouco precisa" seguem o coeficiente de variação calculado pelo IBGE (abaixo de 15%, de 15% a 30% e acima de 30%).</p>
+    </details>
+    <details>
+      <summary>Idade e cor/raça</summary>
+      <p>O IBGE não publica esses recortes por estado. Eles foram calculados a partir dos microdados, com o mesmo método do IBGE, e só aparecem nas perguntas em que o cálculo reproduziu o valor oficial.</p>
+    </details>
+  </section>
+</main>
+<footer id="rodape"></footer>
+
+<script>
+/*__DADOS__*/
+const $ = s => document.querySelector(s);
+const fmt = (v, d=0) => v==null||isNaN(v) ? "–" : v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const POP = DADOS.populacao;
+const IND = DADOS.indicadores;
+let modo = "pct", segOpcoes = "total";
+
+// ---------- leituras simples ----------
+function precisao(cv){
+  if (cv==null || isNaN(cv)) return "";
+  if (cv < 15) return `<span class="selo ok">Estimativa precisa</span>`;
+  if (cv < 30) return `<span class="selo mod">Precisão moderada</span>`;
+  return `<span class="selo ruim">Pouco precisa: use com cautela</span>`;
+}
+function emCada(v){
+  if (v >= 10) return {base:10, k: Math.round(v/10)};
+  if (v >= 1)  return {base:100, k: Math.round(v)};
+  return {base:1000, k: Math.round(v*10)};
+}
+function nEstud(v, seg="total"){ return v/100 * (POP.al[seg] ?? POP.al.total); }
+function arred(n){
+  if (n >= 10000) return `${fmt(Math.round(n/1000))} mil`;
+  if (n >= 1000)  return `${fmt(Math.round(n/100)/10,1)} mil`;
+  return fmt(Math.round(n/10)*10);
+}
+function compara(a, b){
+  if (!a || !b || a.li==null || b.li==null) return "sem";
+  if (a.li > b.ls) return "acima";
+  if (a.ls < b.li) return "abaixo";
+  return "parecido";
+}
+function vezes(r){ return `${fmt(r, r<10?1:0)} ${r>=2?"vezes":"vez"}`; }
+function pontos(d){ return `${d>=0?"+":"−"}${fmt(Math.abs(d),1)} ${Math.abs(d)>=2?"pontos":"ponto"}`; }
+// rotulo curto de valor conforme o modo; seg: segmento da populacao para contagens
+function rotuloValor(v, seg="total", ref=null){
+  if (v==null) return "–";
+  if (modo==="cada"){ const c=emCada(v); return `${c.k} em cada ${fmt(c.base)}`; }
+  if (modo==="n" && seg) return `≈ ${arred(nEstud(v,seg))}`;
+  if (modo==="dif" && ref!=null) return `${fmt(v,1)}% (${pontos(v-ref)})`;
+  return `${fmt(v,1)}%`;
+}
+function pick(o, seg){ const s=o?.[seg]; return s && s.v!=null ? s : null; }
+function largura(el){ return Math.max(290, Math.round(el.getBoundingClientRect().width)); }
+
+// ---------- seletores e busca ----------
+const temas = [...new Map(IND.map(i => [i.tema, i.tema_nome])).entries()].sort((a,b)=>a[0]-b[0]);
+$("#selTema").innerHTML = temas.map(([t,n]) => `<option value="${t}">${t}. ${n}</option>`).join("");
+function preencherInd(){
+  const t = +$("#selTema").value;
+  $("#selInd").innerHTML = IND.filter(i => i.tema===t)
+    .map(i => `<option value="${i.id}">${i.rotulo}</option>`).join("");
+}
+function irPara(id){
+  const i = IND.find(x => x.id===id); if (!i) return;
+  $("#selTema").value = i.tema; preencherInd(); $("#selInd").value = id; segOpcoes = "total"; render();
+}
+$("#selTema").onchange = () => { preencherInd(); segOpcoes="total"; render(); };
+$("#selInd").onchange = () => { segOpcoes="total"; render(); };
+document.querySelectorAll("#modos button").forEach(b => b.onclick = () => {
+  if (b.disabled) return;
+  modo = b.dataset.m;
+  document.querySelectorAll("#modos button").forEach(x => x.classList.toggle("on", x===b));
+  render();
+});
+const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const indiceBusca = IND.map(i => ({id:i.id, txt: semAcento(i.rotulo+" "+i.tema_nome+" "+i.titulo)}));
+$("#busca").addEventListener("input", e => {
+  const termos = semAcento(e.target.value).split(/\s+/).filter(t=>t.length>1);
+  const box = $("#resultados");
+  if (!termos.length){ box.style.display="none"; return; }
+  const achados = indiceBusca.filter(x => termos.every(t => x.txt.includes(t))).slice(0,10);
+  box.innerHTML = achados.length ? achados.map(x => { const i=IND.find(y=>y.id===x.id);
+      return `<button data-id="${i.id}">${i.rotulo}<small>${i.tema_nome}</small></button>`; }).join("")
+    : `<div class="nota" style="padding:10px 12px">Nada encontrado. Tente outra palavra.</div>`;
+  box.style.display = "block";
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { irPara(b.dataset.id); box.style.display="none"; e.target.value=""; });
+});
+document.addEventListener("click", e => { if (!e.target.closest(".busca")) $("#resultados").style.display="none"; });
+
+// ---------- cartao principal (indicador simples) ----------
+function pessoa(cheia){
+  const c = cheia ? "var(--al)" : "#d5dade";
+  return `<span><svg viewBox="0 0 26 34" width="26" height="34" aria-hidden="true"><circle cx="13" cy="7" r="6" fill="${c}"/><path d="M3 34 V21 a10 10 0 0 1 20 0 V34 Z" fill="${c}"/></svg></span>`;
+}
+function cabecalho(ind){
+  return `<h2>${ind.tema_nome}</h2><p class="pergunta">${ind.rotulo}</p>`;
+}
+function rodapeCard(ind, cv){
+  return `${precisao(cv)}
+    ${ind.subpop ? `<p class="nota">Esta pergunta vale só para um grupo de estudantes (veja o texto do IBGE), por isso o número de estudantes não é mostrado.</p>` : ""}
+    <details><summary>Texto do IBGE (tabela ${ind.id.replace(/\.2$/,"")})</summary><p>${ind.titulo}</p></details>`;
+}
+function cardPrincipal(ind){
+  const al = pick(ind.al,"total"), br = pick(ind.br,"total");
+  let grande, frase, extra = "";
+  if (modo==="pct"){ grande = `${fmt(al.v,1)}%`; frase = `dos estudantes de Alagoas.`; }
+  if (modo==="cada"){
+    const c = emCada(al.v); grande = `${c.k} em cada ${fmt(c.base)}`; frase = `estudantes de Alagoas (${fmt(al.v,1)}%).`;
+    if (c.base===10) extra = `<div class="picto" aria-hidden="true">${Array.from({length:10},(_,i)=>pessoa(i<c.k)).join("")}</div>`;
+  }
+  if (modo==="n"){ grande = `≈ ${arred(nEstud(al.v))}`; frase = `estudantes de 13 a 17 anos em Alagoas (${fmt(al.v,1)}% de cerca de ${arred(POP.al.total)}).`; }
+  if (modo==="dif"){
+    const d = al.v - br.v, c = compara(al, br);
+    grande = pontos(d);
+    frase = `em relação ao Brasil (Alagoas ${fmt(al.v,1)}%, Brasil ${fmt(br.v,1)}%). ` +
+      (c==="parecido" ? "A diferença está dentro da margem de erro: Alagoas é parecida com o Brasil."
+       : `Alagoas está ${c} do Brasil, além da margem de erro.` + (br.v>0 ? ` O valor de Alagoas equivale a ${vezes(al.v/br.v)} o do Brasil.` : ""));
+  }
+  $("#cardPrincipal").innerHTML = `${cabecalho(ind)}
+    <div class="numero">${grande}</div><p class="frase">${frase}</p>${extra}${rodapeCard(ind, al.cv)}`;
+}
+
+// ---------- faixa de referencia ----------
+function faixa(ind){
+  const el = $("#faixaSvg");
+  const ufs = Object.entries(ind.ufs).map(([n,v])=>({n,v})).filter(u=>u.v!=null).sort((a,b)=>a.v-b.v);
+  const vals = ufs.map(u=>u.v), q = p => vals[Math.round(p*(vals.length-1))];
+  const al = pick(ind.al,"total"), br = pick(ind.br,"total"), ne = pick(ind.ne,"total");
+  const refs = [al.li ?? al.v, al.ls ?? al.v, br.v, ne?.v].filter(v=>v!=null);
+  const lo0 = Math.min(...refs), hi0 = Math.max(...refs);
+  const pad = Math.max((hi0-lo0)*0.35, 3);
+  const mn = Math.max(0, lo0-pad), mx = Math.min(100, hi0+pad);
+  const W = largura(el), H = 96, x0 = 14, x1 = W-14, X = v => x0 + ((v-mn)/(mx-mn))*(x1-x0);
+  const conv = v => modo==="dif" ? fmt(v,0)+"%" : rotuloValor(v);
+  const ancora = x => x < 70 ? "start" : x > W-70 ? "end" : "middle";
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Alagoas comparada aos estados">
+    <line x1="${x0}" x2="${x1}" y1="45" y2="45" stroke="var(--borda)" stroke-width="2"/>
+    ${ne?`<line x1="${X(ne.v)}" x2="${X(ne.v)}" y1="30" y2="60" stroke="var(--ne)" stroke-width="2.5" stroke-dasharray="3 2"/>`:""}
+    ${ne && Math.abs(X(ne.v)-X(br.v))>60 ? `<text x="${X(ne.v)}" y="19" text-anchor="${ancora(X(ne.v))}" font-size="13" fill="var(--ne)" font-weight="600">Nordeste</text>`:""}
+    <line x1="${X(br.v)}" x2="${X(br.v)}" y1="26" y2="64" stroke="var(--br)" stroke-width="3"/>
+    <text x="${X(br.v)}" y="19" text-anchor="${ancora(X(br.v))}" font-size="13" fill="var(--br)" font-weight="600">Brasil</text>
+    ${al.li!=null?`<line x1="${X(al.li)}" x2="${X(al.ls)}" y1="45" y2="45" stroke="var(--al)" stroke-width="4" opacity=".4"/>`:""}
+    <circle cx="${X(al.v)}" cy="45" r="9" fill="var(--al)" stroke="#fff" stroke-width="2"/>
+    <text x="${X(al.v)}" y="88" text-anchor="${ancora(X(al.v))}" font-size="14" font-weight="700" fill="var(--al)">Alagoas ${conv(al.v)}</text>
+  </svg>`;
+  const pos = ufs.findIndex(u=>u.n==="Alagoas") + 1, c = compara(al, br);
+  const lugar = pos <= 9 ? "no grupo de estados com valores mais baixos" : pos >= 19 ? "no grupo de estados com valores mais altos" : "no meio dos estados";
+  const cNe = compara(al, ne);
+  $("#fraseFaixa").innerHTML = `Alagoas está <b>${lugar}</b> (posição ${pos} de 27, do menor para o maior). ` +
+    (ne ? `Nordeste: ${fmt(ne.v,1)}%${cNe==="parecido"?", parecido com Alagoas":""}. ` : "") +
+    (c==="parecido" ? "Em relação ao Brasil, a diferença está dentro da margem de erro. " :
+     c==="sem" ? "" : `O valor de Alagoas está <b>${c} do Brasil</b>, além da margem de erro. `) +
+    `Para ver todos os estados, use a aba "Dados gerais" no topo da página.`;
+}
+
+// ---------- grupos (sexo, rede, idade, raca): pontos com margem de erro ----------
+// linhas: [{rot, al:{v,li,ls,cv}, br:{v}|null, seg:"homem"|null}]
+function cardGrupos(alvo, titulo, linhas, nota=""){
+  const el = $(alvo);
+  const validas = linhas.filter(l => l.al);
+  if (validas.length < 2){
+    el.innerHTML = `<summary><span><span class="t">${titulo}</span><span class="r">Sem estimativa para esta pergunta</span></span></summary>
+      <div class="corpo"><p class="nota">${nota || "Não há estimativa para este recorte nesta pergunta."}</p></div>`;
+    return;
+  }
+  const W = largura(el) - 40, lin = 50, H = validas.length*lin + 8;
+  const rotW = Math.min(110, Math.max(...validas.map(l=>l.rot.length))*8.2);
+  const tudo = validas.flatMap(l => [l.al.li ?? l.al.v, l.al.ls ?? l.al.v, l.br?.v]).filter(v=>v!=null);
+  const lo0 = Math.min(...tudo), hi0 = Math.max(...tudo), pad = Math.max((hi0-lo0)*0.1, 1);
+  const mn = Math.max(0, lo0-pad), mx = Math.min(100, hi0+pad);
+  const x0 = rotW + 8, x1 = W-8, X = v => x0 + ((v-mn)/(mx-mn))*(x1-x0);
+  const svg = validas.map((l,k) => {
+    const y = 30 + k*lin;
+    const tx = X(l.al.v), anc = tx > W-110 ? "end" : "start", dx = anc==="end" ? -12 : 12;
+    return `<text x="0" y="${y+5}" font-size="14">${l.rot}</text>
+      ${l.al.li!=null?`<line x1="${X(l.al.li)}" x2="${X(l.al.ls)}" y1="${y}" y2="${y}" stroke="var(--al)" stroke-width="4" opacity=".35"/>`:""}
+      ${l.br?`<line x1="${X(l.br.v)}" x2="${X(l.br.v)}" y1="${y-11}" y2="${y+11}" stroke="var(--br)" stroke-width="2.5"/>`:""}
+      <circle cx="${tx}" cy="${y}" r="8" fill="var(--al)"/>
+      <text x="${tx+dx}" y="${y-13}" text-anchor="${anc}" font-size="13" font-weight="700" fill="var(--al)">${rotuloValor(l.al.v, l.seg, l.br?.v)}</text>`;
+  }).join("");
+  // frase: maior x menor, se a diferenca passa da margem
+  const ord = [...validas].sort((a,b)=>b.al.v-a.al.v), A = ord[0], B = ord.at(-1);
+  const c = compara(A.al, B.al);
+  const frase = c==="parecido" || c==="sem"
+    ? `As diferenças entre os grupos estão dentro da margem de erro.`
+    : `O valor mais alto aparece entre <b>${A.rot.toLowerCase()}</b> (${fmt(A.al.v,1)}%) e o mais baixo entre <b>${B.rot.toLowerCase()}</b> (${fmt(B.al.v,1)}%)` +
+      (B.al.v>0 ? `: ${vezes(A.al.v/B.al.v)} maior.` : ".");
+  const piorCv = Math.max(...validas.map(l=>l.al.cv ?? 0));
+  const resumo = validas.map(l => `${l.rot}: ${rotuloValor(l.al.v, l.seg, l.br?.v)}`).join(" · ");
+  el.innerHTML = `<summary><span><span class="t">${titulo}</span><span class="r">${resumo}</span></span></summary>
+    <div class="corpo"><svg width="${W}" height="${H}">${svg}</svg>
+    <p class="frase">${frase}</p><p class="nota">Ponto: Alagoas. Linha clara: margem de erro. Traço laranja: o mesmo grupo no Brasil. ${nota}</p>${precisao(piorCv)}</div>`;
+}
+function linhasSeg(ind, pares){
+  return pares.map(([seg, rot]) => ({rot, seg, al: pick(ind.al,seg), br: pick(ind.br,seg)}));
+}
+function linhasGrupo(ind, tipo, ordem){
+  const g = ind.grupos?.[tipo]; if (!g) return [];
+  return ordem.filter(k => g[k]?.al).map(k => ({rot: k, seg: null, al: g[k].al, br: g[k].br}));
+}
+
+// ---------- perguntas com varias respostas ----------
+function cardOpcoes(ind){
+  const segs = [["total","Todos"],["mulher","Meninas"],["homem","Meninos"],["publica","Escola pública"],["privada","Escola privada"]]
+    .filter(([s]) => ind.opcoes.some(o => pick(o.al,s)));
+  if (!segs.find(s=>s[0]===segOpcoes)) segOpcoes = "total";
+  const el = $("#cardPrincipal");
+  const W = largura(el) - 36;
+  const vals = ind.opcoes.flatMap(o => [pick(o.al,segOpcoes)?.v, pick(o.br,segOpcoes)?.v]).filter(v=>v!=null);
+  const mx = Math.min(100, Math.max(...vals)*1.08 || 10);
+  let html = "", grupoAtual = null, piorCv = 0;
+  for (const o of ind.opcoes){
+    const a = pick(o.al, segOpcoes), b = pick(o.br, segOpcoes);
+    if (!a) continue;
+    piorCv = Math.max(piorCv, a.cv ?? 0);
+    if (o.grupo && o.grupo !== grupoAtual){ grupoAtual = o.grupo; html += `<div class="grupo-op">${o.grupo}</div>`; }
+    const X = v => (v/mx)*(W-2);
+    const valTxt = rotuloValor(a.v, ind.subpop ? null : segOpcoes, b?.v);
+    html += `<div style="margin:8px 0 2px;font-size:.95rem">${o.rot}</div>
+      <svg width="${W}" height="26" role="img" aria-label="${o.rot}: ${fmt(a.v,1)}%">
+        <rect x="0" y="5" width="${W-2}" height="16" rx="4" fill="#f0f2f4"/>
+        <rect x="0" y="5" width="${Math.max(2,X(a.v))}" height="16" rx="4" fill="var(--al)"/>
+        ${b?`<line x1="${X(b.v)}" x2="${X(b.v)}" y1="0" y2="26" stroke="var(--br)" stroke-width="2.5"/>`:""}
+        ${X(a.v)+100 > W
+          ? `<text x="${X(a.v)-6}" y="18" text-anchor="end" font-size="13" font-weight="700" fill="#fff">${valTxt}</text>`
+          : `<text x="${X(a.v)+6}" y="18" text-anchor="start" font-size="13" font-weight="700" fill="var(--al)">${valTxt}</text>`}
+      </svg>`;
+  }
+  el.innerHTML = `${cabecalho(ind)}
+    <div class="chips" id="chipsSeg">${segs.map(([s,r]) => `<button data-s="${s}" class="${s===segOpcoes?"on":""}">${r}</button>`).join("")}</div>
+    <p class="nota">${ind.distribuicao ? "As opções somam 100%: cada estudante aparece em uma só." : "Cada opção é um percentual separado: um estudante pode aparecer em mais de uma."}
+      Barra: Alagoas. Traço laranja: Brasil.</p>
+    ${html}${rodapeCard(ind, piorCv)}`;
+  el.querySelectorAll("#chipsSeg button").forEach(b => b.onclick = () => { segOpcoes = b.dataset.s; render(); });
+}
+
+// ---------- render ----------
+function renderAL(ind){
+  const simples = ind.tipo === "simples";
+  ["#cardFaixa","#cardSexo","#cardRede","#cardIdade","#cardRaca"].forEach(s => $(s).classList.toggle("oculto", !simples));
+  if (!simples){ cardOpcoes(ind); return; }
+  cardPrincipal(ind); faixa(ind);
+  cardGrupos("#cardSexo", "Meninas e meninos", linhasSeg(ind, [["mulher","Meninas"],["homem","Meninos"]]));
+  cardGrupos("#cardRede", "Escola pública e privada", linhasSeg(ind, [["publica","Pública"],["privada","Privada"]]));
+  const semMicro = "Este recorte é calculado a partir dos microdados do IBGE. Para esta pergunta não é possível: a informação usada pelo IBGE não está nos microdados públicos.";
+  const li = linhasGrupo(ind, "idade", ["13 a 15 anos","16 e 17 anos"]);
+  cardGrupos("#cardIdade", "Por idade", li, li.length ? "Calculado dos microdados." : semMicro);
+  const lr = linhasGrupo(ind, "raca", ["Branca","Preta","Parda"]);
+  cardGrupos("#cardRaca", "Por cor/raça", lr, lr.length ? "Calculado dos microdados. Amarela e indígena não aparecem: há poucos estudantes na amostra de Alagoas." : semMicro);
+}
+
+// ---------- aba Dados gerais: todos os estados ----------
+const NOMES_SEG = {total:"Todos os estudantes", mulher:"Meninas", homem:"Meninos", publica:"Escola pública", privada:"Escola privada"};
+let ordemGeral = "valor";
+$("#selDestaque").innerHTML = DADOS.ufs.map(u => `<option ${u.nome==="Alagoas"?"selected":""}>${u.nome}</option>`).join("");
+$("#selDestaque").onchange = render; $("#selRecorte").onchange = render; $("#selOpcao").onchange = render;
+document.querySelectorAll("#ordem button").forEach(b => b.onclick = () => {
+  ordemGeral = b.dataset.o; document.querySelectorAll("#ordem button").forEach(x => x.classList.toggle("on", x===b)); render();
+});
+function fonteGeral(ind){ // devolve {uf, br, rot} da pergunta (ou da resposta escolhida)
+  if (ind.tipo === "simples"){ $("#boxOpcao").classList.add("oculto"); return {uf: ind.uf, br: ind.br, rot: null}; }
+  const box = $("#boxOpcao"), sel = $("#selOpcao");
+  box.classList.remove("oculto");
+  const chave = ind.id;
+  if (sel.dataset.ind !== chave){
+    sel.innerHTML = ind.opcoes.map((o,k) => `<option value="${k}">${o.grupo ? o.grupo+": " : ""}${o.rot}</option>`).join("");
+    sel.dataset.ind = chave;
+  }
+  const o = ind.opcoes[+sel.value || 0];
+  return {uf: o.uf, br: o.br, rot: (o.grupo ? o.grupo+": " : "") + o.rot};
+}
+function renderGeral(ind){
+  const f = fonteGeral(ind);
+  const el = $("#cardRanking");
+  if (!f.uf){ el.innerHTML = `${cabecalho(ind)}<p class="nota">O IBGE não publica esta resposta por estado.</p>`; return; }
+  // grupos disponiveis
+  const segs = ["total","mulher","homem","publica","privada"].filter(sg => f.uf[sg]);
+  const selR = $("#selRecorte");
+  const atual = segs.includes(selR.value) ? selR.value : "total";
+  selR.innerHTML = segs.map(sg => `<option value="${sg}" ${sg===atual?"selected":""}>${NOMES_SEG[sg]}</option>`).join("");
+  const seg = atual, destaque = $("#selDestaque").value;
+  const br = pick(f.br, seg);
+  const usaN = modo==="n" && !ind.subpop;
+  const linhas = DADOS.ufs.map((u,k) => {
+    const r = f.uf[seg][k]; if (!r || r[0]==null) return null;
+    const popk = POP.uf?.[seg]?.[k];
+    const n = popk ? r[0]/100*popk : null;
+    return {nome:u.nome, regiao:u.regiao, v:r[0], li:r[1], ls:r[2], cv:r[3], n,
+            m: usaN ? n : modo==="dif" && br ? r[0]-br.v : r[0]};
+  }).filter(Boolean);
+  const REG = ["Norte","Nordeste","Sudeste","Sul","Centro-Oeste"];
+  linhas.sort((a,b) => ordemGeral==="regiao" ? (REG.indexOf(a.regiao)-REG.indexOf(b.regiao)) || (b.m-a.m) : b.m-a.m);
+
+  // escala
+  const W = largura(el) - 36, rotW = Math.min(150, W*0.36), lin = 26, topo = 26;
+  let mn, mx;
+  if (usaN){ mn = 0; mx = Math.max(...linhas.map(l=>l.n))*1.05; }
+  else if (modo==="dif"){
+    const ext = Math.max(...linhas.map(l=>Math.max(Math.abs(l.li-br.v), Math.abs(l.ls-br.v))).filter(isFinite), 1);
+    mn = -ext*1.05; mx = ext*1.05;
+  } else {
+    mn = Math.max(0, Math.min(...linhas.map(l=>l.li ?? l.v), br?.v ?? 100)); mx = Math.min(100, Math.max(...linhas.map(l=>l.ls ?? l.v), br?.v ?? 0));
+    const pad = Math.max((mx-mn)*0.06, 0.5); mn = Math.max(0, mn-pad); mx = Math.min(100, mx+pad);
+  }
+  const x0 = rotW + 6, x1 = W - 64, X = v => x0 + ((v-mn)/(mx-mn))*(x1-x0);
+  const off = modo==="dif" && br ? br.v : 0;
+  let y = topo, svg = "", regAtual = null;
+  for (const l of linhas){
+    if (ordemGeral==="regiao" && l.regiao !== regAtual){
+      regAtual = l.regiao; y += 8;
+      svg += `<text x="0" y="${y+4}" font-size="12" font-weight="700" fill="var(--sub)">${l.regiao.toUpperCase()}</text>`; y += 18;
+    }
+    const dest = l.nome === destaque, cor = dest ? "var(--al)" : "#8a949e";
+    const peso = dest ? "700" : "400";
+    const impreciso = l.cv != null && l.cv >= 30 ? " *" : "";
+    const rotV = usaN ? `≈ ${arred(l.n)}` : modo==="dif" ? pontos(l.v-br.v) : modo==="cada" ? `${emCada(l.v).k}/${fmt(emCada(l.v).base)}` : `${fmt(l.v,1)}%`;
+    svg += `${dest?`<rect x="-4" y="${y-lin/2}" width="${W+8}" height="${lin}" rx="6" fill="var(--al-claro)"/>`:""}
+      <text x="0" y="${y+5}" font-size="13" font-weight="${peso}" fill="var(--txt)">${l.nome}${impreciso}</text>`;
+    if (usaN){
+      svg += `<rect x="${x0}" y="${y-7}" width="${Math.max(2,X(l.n)-x0)}" height="14" rx="3" fill="${cor}"/>`;
+      svg += `<text x="${X(l.n)+6}" y="${y+5}" font-size="12" font-weight="${peso}" fill="${dest?"var(--al)":"var(--sub)"}">${rotV}</text>`;
+    } else {
+      if (l.li != null) svg += `<line x1="${X(l.li-off)}" x2="${X(l.ls-off)}" y1="${y}" y2="${y}" stroke="${cor}" stroke-width="3" opacity=".35"/>`;
+      svg += `<circle cx="${X(l.v-off)}" cy="${y}" r="${dest?7:5.5}" fill="${cor}"/>`;
+      svg += `<text x="${W}" y="${y+5}" text-anchor="end" font-size="12" font-weight="${peso}" fill="${dest?"var(--al)":"var(--sub)"}">${rotV}</text>`;
+    }
+    y += lin;
+  }
+  const H = y + 4;
+  const refX = usaN ? null : X(modo==="dif" ? 0 : br?.v);
+  const refLinha = refX!=null && br ? `<line x1="${refX}" x2="${refX}" y1="${topo-14}" y2="${H-8}" stroke="var(--br)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="${refX}" y="${topo-16}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--br)">Brasil ${fmt(br.v,1)}%</text>` : "";
+  // frase
+  const porValor = [...linhas].sort((a,b)=>b.m-a.m);
+  const pos = porValor.findIndex(l=>l.nome===destaque)+1, d = linhas.find(l=>l.nome===destaque);
+  const cmp = d && br ? compara(d, br) : "sem";
+  const frase = `Maior valor: <b>${porValor[0].nome}</b>. Menor: <b>${porValor.at(-1).nome}</b>. ` +
+    (d ? `<b>${destaque}</b> está na posição ${pos} de ${linhas.length} (do maior para o menor)` +
+      (cmp==="parecido" ? ", parecido com o Brasil (diferença dentro da margem de erro)." : cmp==="sem" ? "." : `, ${cmp} do Brasil, além da margem de erro.`) : "");
+  const temImpreciso = linhas.some(l => l.cv != null && l.cv >= 30);
+  el.innerHTML = `${cabecalho(ind)}${f.rot?`<p class="nota" style="margin-top:-6px">Resposta: <b>${f.rot}</b></p>`:""}
+    <p class="nota">${NOMES_SEG[seg]}${usaN ? ". Barras: número estimado de estudantes em cada estado" : modo==="dif" ? ". Diferença de cada estado para o Brasil, em pontos percentuais" : ". Ponto: valor do estado. Linha clara: margem de erro"}.</p>
+    <svg width="${W}" height="${H}" role="img" aria-label="Estados ordenados">${refLinha}${svg}</svg>
+    <p class="frase">${frase}</p>
+    ${temImpreciso ? `<p class="nota">* Estimativa pouco precisa (coeficiente de variação acima de 30%): use com cautela.</p>` : ""}
+    ${ind.subpop && modo==="n" ? "" : ""}
+    <details><summary>Texto do IBGE (tabela ${ind.id.replace(/\.2$/,"")})</summary><p>${ind.titulo}</p></details>`;
+}
+
+let aba = "al";
+document.querySelectorAll("nav.abas button").forEach(b => b.onclick = () => {
+  aba = b.dataset.aba;
+  document.querySelectorAll("nav.abas button").forEach(x => x.classList.toggle("on", x===b));
+  $("#abaAL").classList.toggle("oculto", aba!=="al");
+  $("#abaGeral").classList.toggle("oculto", aba!=="geral");
+  render();
+});
+function render(){
+  const ind = IND.find(i => i.id === $("#selInd").value);
+  const bN = document.querySelector('#modos button[data-m="n"]');
+  bN.disabled = !!ind.subpop;
+  if (ind.subpop && modo==="n"){ modo="pct"; document.querySelectorAll("#modos button").forEach(x=>x.classList.toggle("on", x.dataset.m==="pct")); }
+  if (aba === "al") renderAL(ind); else renderGeral(ind);
+}
+let tResize; window.addEventListener("resize", () => { clearTimeout(tResize); tResize = setTimeout(render, 150); });
+
+$("#rodape").innerHTML = `Fonte: ${DADOS.fonte}. Painel gerado em ${DADOS.gerado_em}.`;
+irPara("12.2.2");
+</script>
+</body>
+</html>
